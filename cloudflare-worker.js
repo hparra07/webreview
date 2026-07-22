@@ -347,6 +347,35 @@ export default {
           html = baseTag + html;
         }
 
+        // Los scripts type="module" (apps React/Vue/Vite) exigen CORS del
+        // navegador para poder ejecutarse, sin importar el origen. Muchos
+        // hostings estáticos (S3/CloudFront, etc) no mandan
+        // Access-Control-Allow-Origin en sus bundles JS, así que el navegador
+        // los bloquea en silencio y la página queda en blanco (el <div id="root">
+        // nunca se llena). Los enrutamos también por el proxy para que sea
+        // nuestro propio worker el que responda con headers CORS permisivos.
+        html = html.replace(/<script([^>]*?)\ssrc=(["'])(.*?)\2([^>]*)>/gi, (full, pre, quote, src, post) => {
+          if (!/type=["']module["']/i.test(pre + post) && !/crossorigin/i.test(pre + post)) return full;
+          try {
+            const abs = new URL(src, target.href).href;
+            const proxied = url.origin + '/?url=' + encodeURIComponent(abs);
+            return `<script${pre} src=${quote}${proxied}${quote}${post}>`;
+          } catch(e) { return full; }
+        });
+
+        // Mismo problema con hojas de estilo marcadas crossorigin (típico en
+        // builds de Vite/CRA): si el hosting no manda CORS, el navegador
+        // descarta el CSS entero y la página se ve "rota" sin ningún estilo.
+        html = html.replace(/<link([^>]*?)\shref=(["'])(.*?)\2([^>]*)>/gi, (full, pre, quote, href, post) => {
+          const attrs = pre + post;
+          if (!/rel=["']stylesheet["']/i.test(attrs) || !/crossorigin/i.test(attrs)) return full;
+          try {
+            const abs = new URL(href, target.href).href;
+            const proxied = url.origin + '/?url=' + encodeURIComponent(abs);
+            return `<link${pre} href=${quote}${proxied}${quote}${post}>`;
+          } catch(e) { return full; }
+        });
+
         html = html.replace('</body>', ELEMENT_PICKER_SCRIPT + '</body>');
 
         const responseHeaders = new Headers();
