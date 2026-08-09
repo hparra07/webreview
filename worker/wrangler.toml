@@ -1,3 +1,4 @@
 name = "webreview-proxy"
 main = "cloudflare-worker.js"
 compatibility_date = "2024-01-01"
+account_id = "1081a462e822f6b326a6a204ea2334d9"
