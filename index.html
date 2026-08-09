@@ -592,20 +592,6 @@
     }
     .project-input:focus { border-color: var(--accent); }
 
-    /* Sync indicator */
-    .sync-indicator {
-      display: none; align-items: center; gap: 6px;
-      font-size: 11px; padding: 4px 8px; border-radius: 4px; cursor: pointer;
-    }
-    body.admin-mode .sync-indicator { display: flex; }
-    .sync-indicator.connected { color: var(--success); }
-    .sync-indicator.disconnected { color: var(--text-muted); }
-    .sync-indicator.syncing { color: var(--warning); }
-    .sync-indicator.error { color: var(--danger); }
-    .sync-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
-    .sync-indicator.syncing .sync-dot { animation: pulse 1s infinite; }
-    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
-
     /* Settings Modal */
     .settings-overlay {
       position: fixed; inset: 0; background: rgba(0,0,0,0.6);
@@ -804,10 +790,6 @@
         Load
       </button>
     </div>
-    <div class="sync-indicator disconnected" id="syncIndicator" onclick="openSettings()" title="Google Sheets sync">
-      <div class="sync-dot"></div>
-      <span id="syncLabel">Not connected</span>
-    </div>
     <button class="btn btn-secondary admin-only" onclick="exportFeedback()">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
       Export
@@ -859,11 +841,6 @@
     </div>
 
     <div class="separator"></div>
-
-    <!-- Sync button (admin only) -->
-    <button class="btn-icon admin-only" onclick="syncToSheets()" data-tooltip="Sync all to Google Sheets">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/></svg>
-    </button>
 
     <!-- Comments toggle button -->
     <button class="btn-icon" id="commentsToggleBtn" onclick="toggleSidebar()" data-tooltip="Show/hide comments">
@@ -977,30 +954,6 @@
         </button>
       </div>
       <div class="settings-panel-body">
-        <div class="settings-section">
-          <h4>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--success)" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/></svg>
-            Google Sheets
-            <span class="settings-badge disconnected" id="sheetsBadge">Disconnected</span>
-          </h4>
-          <p>Sync feedback automatically to a Google Sheet. Each comment becomes a row with all metadata.</p>
-          <label style="font-size:12px;color:var(--text-muted);display:block;margin-bottom:4px;">Apps Script Web App URL</label>
-          <input type="text" class="settings-input" id="sheetsUrl" placeholder="https://script.google.com/macros/s/.../exec" />
-          <div class="settings-actions">
-            <button class="btn btn-primary" onclick="testSheetsConnection()">Test Connection</button>
-            <button class="btn btn-secondary" onclick="saveSheetsConfig()">Save</button>
-            <button class="btn btn-danger" onclick="disconnectSheets()">Disconnect</button>
-          </div>
-          <div id="sheetsTestResult" style="margin-top:8px;font-size:12px;"></div>
-        </div>
-        <div class="settings-section">
-          <h4>Auto-sync</h4>
-          <p>When enabled, every new comment and status change syncs to Google Sheets automatically.</p>
-          <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
-            <input type="checkbox" id="autoSyncToggle" onchange="saveAutoSync()" checked>
-            <span style="font-size:13px;">Auto-sync on changes</span>
-          </label>
-        </div>
         <div class="settings-section">
           <h4>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
@@ -1184,12 +1137,6 @@
     let isAdmin = false; // se define según el email logueado en onAuthStateChanged
     const projectParam = urlParams.get('project');
 
-    // Google Sheets config
-    const SHEETS_CONFIG_KEY = 'webreview_sheets_config';
-    let sheetsConfig = JSON.parse(localStorage.getItem(SHEETS_CONFIG_KEY) || 'null') || {
-      url: '', connected: false, autoSync: true
-    };
-
     const STORAGE_KEY = 'webreview_data';
 
     // Proxy config
@@ -1278,8 +1225,6 @@
 
     // Config global del proxy: guardada en Firestore por el admin, leída por todos.
     // Así cada cliente carga la URL del worker sin tener que configurarla.
-    // La config de Sheets, en cambio, es por usuario (projects/{uid}.sheetsConfig),
-    // así cada cuenta la ve igual sin importar el dispositivo desde el que entre.
     async function loadGlobalConfig() {
       try {
         const snap = await db.collection('config').doc('global').get();
@@ -1293,28 +1238,6 @@
         }
       } catch(e) {}
       initProxyState();
-
-      try {
-        const userSnap = await db.collection('projects').doc(currentUser.uid).get();
-        const cloudSheets = userSnap.exists ? userSnap.data().sheetsConfig : null;
-        if (cloudSheets) {
-          sheetsConfig = { url: '', connected: false, autoSync: true, ...cloudSheets };
-          localStorage.setItem(SHEETS_CONFIG_KEY, JSON.stringify(sheetsConfig));
-        } else if (sheetsConfig.connected && sheetsConfig.url) {
-          // Migración: esta cuenta conectó Sheets antes de que existiera la
-          // sincronización a la nube. Subimos lo que ya está en localStorage
-          // una sola vez, así los demás dispositivos lo reciben también.
-          await saveSheetsConfigToCloud();
-        }
-      } catch(e) {}
-      initSyncState();
-    }
-
-    async function saveSheetsConfigToCloud() {
-      if (!currentUser) return;
-      try {
-        await db.collection('projects').doc(currentUser.uid).set({ sheetsConfig }, { merge: true });
-      } catch(e) {}
     }
 
     async function saveProxyConfig() {
@@ -1776,103 +1699,7 @@
       try { return new URL(url).hostname; } catch(e) { return url; }
     }
 
-    // ---- Sync ----
-    function updateSyncIndicator(state, label) {
-      const el = document.getElementById('syncIndicator');
-      const labelEl = document.getElementById('syncLabel');
-      el.className = 'sync-indicator ' + state;
-      labelEl.textContent = label;
-    }
-
-    function initSyncState() {
-      if (sheetsConfig.connected && sheetsConfig.url) {
-        updateSyncIndicator('connected', 'Sheets connected');
-        document.getElementById('sheetsBadge').className = 'settings-badge connected';
-        document.getElementById('sheetsBadge').textContent = 'Connected';
-      } else {
-        updateSyncIndicator('disconnected', 'Not connected');
-        document.getElementById('sheetsBadge').className = 'settings-badge disconnected';
-        document.getElementById('sheetsBadge').textContent = 'Disconnected';
-      }
-      document.getElementById('sheetsUrl').value = sheetsConfig.url || '';
-      document.getElementById('autoSyncToggle').checked = sheetsConfig.autoSync !== false;
-    }
-
-    async function sheetsRequest(action, data) {
-      if (!sheetsConfig.url) throw new Error('No Sheets URL configured');
-      const p = new URLSearchParams();
-      p.append('action', action);
-      if (data) p.append('data', JSON.stringify(data));
-      const resp = await fetch(sheetsConfig.url + '?' + p.toString(), { method: 'GET', redirect: 'follow' });
-      return resp.json();
-    }
-
-    async function testSheetsConnection() {
-      const url = document.getElementById('sheetsUrl').value.trim();
-      const resultEl = document.getElementById('sheetsTestResult');
-      if (!url) { resultEl.innerHTML = '<span style="color:var(--danger)">Please enter the Apps Script URL</span>'; return; }
-      resultEl.innerHTML = '<span style="color:var(--warning)">Testing...</span>';
-      try {
-        sheetsConfig.url = url;
-        const result = await sheetsRequest('ping');
-        if (result.status === 'ok') {
-          await sheetsRequest('setup');
-          resultEl.innerHTML = '<span style="color:var(--success)">Connected! Sheet: "' + (result.sheet || 'Sheet1') + '"</span>';
-          sheetsConfig.connected = true;
-          saveSheetsConfig();
-        } else {
-          resultEl.innerHTML = '<span style="color:var(--danger)">Error: ' + (result.message || 'Unknown') + '</span>';
-        }
-      } catch (e) {
-        resultEl.innerHTML = '<span style="color:var(--danger)">Failed: ' + e.message + '</span>';
-      }
-    }
-
-    function saveSheetsConfig() {
-      sheetsConfig.url = document.getElementById('sheetsUrl').value.trim();
-      localStorage.setItem(SHEETS_CONFIG_KEY, JSON.stringify(sheetsConfig));
-      saveSheetsConfigToCloud();
-      initSyncState();
-    }
-    function saveAutoSync() {
-      sheetsConfig.autoSync = document.getElementById('autoSyncToggle').checked;
-      localStorage.setItem(SHEETS_CONFIG_KEY, JSON.stringify(sheetsConfig));
-      saveSheetsConfigToCloud();
-    }
-    function disconnectSheets() {
-      sheetsConfig = { url: '', connected: false, autoSync: true };
-      document.getElementById('sheetsUrl').value = '';
-      document.getElementById('sheetsTestResult').innerHTML = '';
-      localStorage.setItem(SHEETS_CONFIG_KEY, JSON.stringify(sheetsConfig));
-      saveSheetsConfigToCloud();
-      initSyncState();
-    }
-
-    async function syncItemToSheets(item, action) {
-      if (!sheetsConfig.connected || !sheetsConfig.autoSync) return;
-      updateSyncIndicator('syncing', 'Syncing...');
-      try {
-        await sheetsRequest(action, { ...item, project: document.getElementById('projectName').value });
-        updateSyncIndicator('connected', 'Synced');
-      } catch (e) {
-        updateSyncIndicator('error', 'Sync failed');
-      }
-    }
-
-    async function syncToSheets() {
-      if (!sheetsConfig.connected) { openSettings(); return; }
-      updateSyncIndicator('syncing', 'Full sync...');
-      try {
-        await sheetsRequest('sync', { project: document.getElementById('projectName').value, items: feedbackItems });
-        updateSyncIndicator('connected', 'Synced (' + feedbackItems.length + ')');
-        setStatus('ok', 'All feedback synced to Google Sheets');
-      } catch (e) {
-        updateSyncIndicator('error', 'Sync failed');
-        setStatus('error', 'Sheets sync failed: ' + e.message);
-      }
-    }
-
-    function openSettings() { document.getElementById('settingsOverlay').classList.remove('hidden'); initSyncState(); initProxyState(); }
+    function openSettings() { document.getElementById('settingsOverlay').classList.remove('hidden'); initProxyState(); }
     function closeSettings() { document.getElementById('settingsOverlay').classList.add('hidden'); }
 
     // ---- Core ----
@@ -2194,7 +2021,6 @@
       saveState();
       updateCommentBadge();
       setStatus('ok', `Comment #${item.id} added`);
-      syncItemToSheets(item, 'add');
     }
 
     function renumberItems() {
@@ -2216,7 +2042,6 @@
       });
       renderFeedback();
       saveState();
-      syncItemToSheets({ id: item.id, comment: item.comment + '\n[Reply: ' + text + ']' }, 'update');
     }
 
     function renderPins() {
@@ -2388,7 +2213,6 @@
       if (item) {
         item.status = item.status === 'resolved' ? 'open' : 'resolved';
         renderFeedback(); renderPins(); saveState(); updateCommentBadge();
-        syncItemToSheets({ id: item.id, status: item.status }, 'update');
       }
     }
 
@@ -2398,9 +2222,6 @@
       if (activeFeedbackId === id) activeFeedbackId = null;
       renumberItems();
       renderFeedback(); renderPins(); saveState(); updateCommentBadge();
-      if (sheetsConfig.connected && sheetsConfig.autoSync) {
-        fetch(sheetsConfig.url + '?action=delete&id=' + id, { redirect: 'follow' }).catch(() => {});
-      }
     }
 
     function clearAllFeedback() {
@@ -2534,7 +2355,6 @@
     // ---- Init ----
     // El auth listener en onAuthStateChanged maneja la inicialización de proyectos.
     // Aquí solo configuramos lo que no depende del usuario.
-    initSyncState();
     initProxyState();
 
     document.addEventListener('keydown', (e) => {
