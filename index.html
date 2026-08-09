@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Clickmark — Visual Feedback Tool</title>
+  <link rel="icon" type="image/png" href="images/clickmark-icon.png">
   <!-- Firebase SDKs (compat build — works in plain HTML without bundler) -->
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
@@ -15,6 +16,7 @@
   <!-- Auth Overlay -->
   <div id="authOverlay">
     <div class="auth-box">
+      <img src="images/clickmark-icon.png" alt="" width="56" height="56" style="border-radius:13px;margin:0 auto 4px;">
       <h2>Clickmark</h2>
       <p id="authSubtitle">Sign in to continue</p>
 
@@ -43,7 +45,10 @@
 
   <!-- Top Bar -->
   <div class="topbar">
-    <div class="logo" onclick="showSplash()">Clickmark</div>
+    <div class="logo" onclick="showSplash()">
+      <img src="images/clickmark-icon.png" alt="" width="22" height="22">
+      Clickmark
+    </div>
     <input type="text" class="project-input admin-only" id="projectName" placeholder="Project name..." onblur="saveProjectName()" onkeydown="if(event.key==='Enter')this.blur()">
     <div class="url-input-wrap">
       <input type="url" id="urlInput" placeholder="Enter URL to review (e.g. https://example.com)" onkeydown="if(event.key==='Enter')manualLoadUrl()" />
@@ -118,7 +123,7 @@
     <div class="preview-area" id="previewArea">
       <!-- Splash -->
       <div class="splash" id="splash">
-        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.5"><circle cx="12" cy="10" r="3"/><path d="M12 21.7C17.3 17 20 13 20 10a8 8 0 10-16 0c0 3 2.7 7 8 11.7z"/></svg>
+        <img src="images/clickmark-icon.png" alt="" width="64" height="64" style="border-radius:14px;margin-bottom:8px;">
         <h2>Clickmark</h2>
         <p>Enter a URL above to start reviewing, or select a project below.</p>
         <div class="projects-grid" id="projectsGrid"></div>

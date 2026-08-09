@@ -42,7 +42,11 @@
       color: var(--accent);
       white-space: nowrap;
       cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
     }
+    .topbar .logo img { border-radius: 5px; }
     .topbar .url-input-wrap {
       flex: 1;
       display: flex;
