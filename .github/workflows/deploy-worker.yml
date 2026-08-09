@@ -1,0 +1,21 @@
+name: Deploy Cloudflare Worker
+
+# Corre solo cuando cambia algo dentro de worker/, así un push al resto
+# del proyecto (index.html, css, js) no dispara un deploy innecesario.
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'worker/**'
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Deploy to Cloudflare Workers
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          workingDirectory: 'worker'
