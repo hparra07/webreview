@@ -2357,9 +2357,30 @@
     }
 
     function selectFeedback(id) {
-      activeFeedbackId = activeFeedbackId === id ? null : id;
+      const wasSelected = activeFeedbackId === id;
+      activeFeedbackId = wasSelected ? null : id;
       renderFeedback();
       renderPins();
+      // Al abrir un comentario (no al cerrarlo), llevamos la vista hasta su pin.
+      if (!wasSelected) scrollToFeedback(id);
+    }
+
+    // Centra la vista en el pin de un comentario: si el sitio está proxificado,
+    // pedimos al iframe que haga scroll hasta el elemento anclado (o la
+    // coordenada guardada como respaldo). En modo imagen no aplica.
+    function scrollToFeedback(id) {
+      if (isImageMode) return;
+      const item = feedbackItems.find(f => f.id === id);
+      if (!item || !item.anchor) return;
+      if (!proxyReady) return;
+      const iframe = document.getElementById('previewFrame');
+      try {
+        iframe.contentWindow.postMessage({
+          type: 'webreview-scroll-to',
+          path: item.anchor.path || null,
+          y: typeof item.anchor.y === 'number' ? item.anchor.y : null
+        }, '*');
+      } catch(e) {}
     }
 
     function toggleResolved(id) {

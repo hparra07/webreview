@@ -227,6 +227,16 @@ const ELEMENT_PICKER_SCRIPT = `
       // arrastrada) que necesita respuesta identificada por requestId.
       var locResult = locateAt(e.data.x, e.data.y);
       window.parent.postMessage({ type: 'webreview-locate-result', requestId: e.data.requestId, result: locResult }, '*');
+    } else if (e.data && e.data.type === 'webreview-scroll-to') {
+      // El panel de feedback pide llevar la vista hasta un comentario.
+      // Si el pin tiene ruta de DOM, centramos ESE elemento; si no, scrolleamos
+      // a la coordenada absoluta que se guardó como respaldo.
+      var target = e.data.path ? (function() { try { return document.querySelector(e.data.path); } catch(err) { return null; } })() : null;
+      if (target) {
+        target.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'center' });
+      } else if (typeof e.data.y === 'number') {
+        window.scrollTo({ top: Math.max(0, e.data.y - window.innerHeight / 2), left: 0, behavior: 'smooth' });
+      }
     }
   });
 
