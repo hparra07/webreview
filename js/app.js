@@ -1268,49 +1268,6 @@
       else { badge.style.display = 'none'; }
     }
 
-    function exportFeedback() {
-      const data = {
-        project: document.getElementById('projectName').value, url: currentUrl,
-        exportDate: new Date().toISOString(),
-        items: feedbackItems.map(item => ({
-          id: item.id, comment: item.comment, priority: item.priority,
-          status: item.status, device: item.device,
-          position: { x: item.x.toFixed(2) + '%', y: item.y.toFixed(2) + '%' },
-          timestamp: item.timestamp, hasScreenshot: !!item.screenshot,
-          replies: item.replies || [], selection: item.selection || null
-        }))
-      };
-      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = `webreview-${document.getElementById('projectName').value || 'feedback'}-${new Date().toISOString().slice(0,10)}.json`;
-      a.click();
-    }
-
-    function importFeedback() { document.getElementById('importInput').click(); }
-    function handleImport(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        try {
-          const data = JSON.parse(e.target.result);
-          if (data.items && Array.isArray(data.items)) {
-            feedbackItems = data.items.map((item, i) => ({
-              ...item, x: parseFloat(item.position?.x) || item.x || 0,
-              y: parseFloat(item.position?.y) || item.y || 0, id: i + 1,
-              replies: item.replies || [], selection: item.selection || null
-            }));
-            nextId = feedbackItems.length + 1;
-            if (data.project) document.getElementById('projectName').value = data.project;
-            if (data.url) { document.getElementById('urlInput').value = data.url; currentUrl = normalizeUrl(data.url); }
-            renderFeedback(); renderPins(); saveState(); updateCommentBadge();
-          }
-        } catch(err) { setStatus('error', 'Invalid JSON file'); }
-      };
-      reader.readAsText(file);
-    }
-
     function showScreenshot(src) {
       document.getElementById('modalImage').src = src;
       document.getElementById('screenshotModal').classList.remove('hidden');
