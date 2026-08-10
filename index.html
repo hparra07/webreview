@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Clickmark — Visual Feedback Tool</title>
-  <link rel="icon" type="image/png" href="images/clickmark-icon.png">
+  <link rel="icon" type="image/png" href="images/clickmark-favicon.png">
   <!-- Firebase SDKs (compat build — works in plain HTML without bundler) -->
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
@@ -16,7 +16,7 @@
   <!-- Auth Overlay -->
   <div id="authOverlay">
     <div class="auth-box">
-      <img src="images/clickmark-icon.png" alt="" width="56" height="56" style="border-radius:13px;margin:0 auto 4px;">
+      <img src="images/clickmark-icon.png" alt="" width="100" height="100" class="auth-logo-img">
       <h2>Clickmark</h2>
       <p id="authSubtitle">Sign in to continue</p>
 
@@ -34,7 +34,7 @@
           <svg id="authPasswordEyeIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg>
         </button>
       </div>
-      <button class="btn btn-primary" style="width:100%;justify-content:center;" onclick="authWithEmail()" id="authSubmitBtn">Sign in</button>
+      <button class="btn btn-primary btn-full" onclick="authWithEmail()" id="authSubmitBtn">Sign in</button>
       <div class="auth-error" id="authError"></div>
       <div class="auth-toggle">
         <span id="authToggleText">Don't have an account?</span>
@@ -46,7 +46,7 @@
   <!-- Top Bar -->
   <div class="topbar">
     <div class="logo" onclick="showSplash()">
-      <img src="images/clickmark-icon.png" alt="" width="22" height="22">
+      <img src="images/clickmark-icon.png" alt="" width="50" height="50">
       Clickmark
     </div>
     <input type="text" class="project-input admin-only" id="projectName" placeholder="Project name..." onblur="saveProjectName()" onkeydown="if(event.key==='Enter')this.blur()">
@@ -68,15 +68,15 @@
     <button class="btn-icon admin-only" onclick="openSettings()" data-tooltip="Admin Settings">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
     </button>
-    <div class="user-pill" id="userPill" onclick="authSignOut()" title="Sign out" style="display:none">
-      <img id="userAvatar" src="" alt="" style="display:none">
+    <div class="user-pill is-hidden" id="userPill" onclick="authSignOut()" title="Sign out">
+      <img id="userAvatar" src="" alt="" class="is-hidden">
       <span class="user-name" id="userName"></span>
       <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"/></svg>
     </div>
   </div>
 
   <!-- Toolbar -->
-  <div class="toolbar" id="toolbar" style="display:none;">
+  <div class="toolbar is-hidden" id="toolbar">
     <!-- Browse / Comment toggle -->
     <div class="mode-toggle">
       <button class="active" data-mode="browse" onclick="setMode('browse')" data-tooltip="Navigate the page freely">
@@ -112,7 +112,7 @@
     <!-- Comments toggle button -->
     <button class="btn-icon" id="commentsToggleBtn" onclick="toggleSidebar()" data-tooltip="Show/hide comments">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
-      <span class="comment-badge" id="commentBadge" style="display:none;">0</span>
+      <span class="comment-badge is-hidden" id="commentBadge">0</span>
     </button>
 
     <div class="feedback-count" id="feedbackCount">0 comments</div>
@@ -123,31 +123,31 @@
     <div class="preview-area" id="previewArea">
       <!-- Splash -->
       <div class="splash" id="splash">
-        <img src="images/clickmark-icon.png" alt="" width="64" height="64" style="border-radius:14px;margin-bottom:8px;">
+        <img src="images/clickmark-icon.png" alt="" width="100" height="100" class="splash-logo-img">
         <h2>Clickmark</h2>
         <p>Enter a URL above to start reviewing, or select a project below.</p>
         <div class="projects-grid" id="projectsGrid"></div>
-        <div style="margin-top:24px;">
-          <p style="font-size:12px;">Or drag &amp; drop a screenshot to review a static image</p>
-          <input type="file" id="imageUpload" accept="image/*" style="margin-top:8px;font-size:12px;color:var(--text-muted);" onchange="loadImage(event)">
+        <div class="splash-upload-hint">
+          <p>Or drag &amp; drop a screenshot to review a static image</p>
+          <input type="file" id="imageUpload" accept="image/*" onchange="loadImage(event)">
         </div>
       </div>
 
       <!-- Iframe container -->
-      <div class="iframe-container desktop" id="iframeContainer" style="display:none;">
+      <div class="iframe-container desktop is-hidden" id="iframeContainer">
         <div class="comment-mode-label">COMMENT MODE — Click to pin, drag to select an area</div>
         <iframe id="previewFrame" sandbox="allow-scripts allow-same-origin allow-forms allow-popups"></iframe>
         <div class="pin-overlay disabled" id="pinOverlay"></div>
-        <div id="iframeFallbackBar" style="display:none; position:absolute; bottom:0; left:0; right:0; background:rgba(15,17,23,0.9); padding:8px 16px; text-align:center; z-index:40; font-size:12px; color:var(--text-muted); backdrop-filter:blur(4px);">
+        <div id="iframeFallbackBar" class="iframe-fallback-bar is-hidden">
           Can't see the page?
-          <a href="#" onclick="event.preventDefault();showIframeBlocked();" style="color:var(--accent);text-decoration:underline;margin-left:4px;">Upload a screenshot instead</a>
-          <span style="margin:0 8px;color:var(--border);">|</span>
-          <a href="#" onclick="event.preventDefault();window.open(currentUrl,'_blank');" style="color:var(--accent);text-decoration:underline;">Open in new tab</a>
+          <a href="#" onclick="event.preventDefault();showIframeBlocked();" class="iframe-fallback-link">Upload a screenshot instead</a>
+          <span class="iframe-fallback-sep">|</span>
+          <a href="#" onclick="event.preventDefault();window.open(currentUrl,'_blank');" class="iframe-fallback-link">Open in new tab</a>
         </div>
       </div>
 
       <!-- Iframe blocked fallback -->
-      <div class="iframe-blocked" id="iframeBlocked" style="display:none;">
+      <div class="iframe-blocked is-hidden" id="iframeBlocked">
         <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="var(--warning)" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>
         <h3>This site blocks iframe embedding</h3>
         <p>The website has security headers that prevent it from loading inside Clickmark. You can upload a screenshot to review it visually.</p>
@@ -165,9 +165,9 @@
       </div>
 
       <!-- Image review container -->
-      <div id="imageContainer" style="display:none;">
+      <div id="imageContainer" class="is-hidden">
         <div class="comment-mode-label">COMMENT MODE — Click to pin, drag to select an area</div>
-        <img id="reviewImage" style="max-width:100%; display:block; border-radius:4px; box-shadow: 0 4px 24px rgba(0,0,0,0.4);">
+        <img id="reviewImage" class="review-image">
         <div class="pin-overlay disabled" id="imagePinOverlay"></div>
       </div>
     </div>
@@ -176,11 +176,11 @@
     <div class="sidebar collapsed" id="sidebar">
       <div class="sidebar-header">
         <h3>Feedback</h3>
-        <div style="display:flex;gap:4px;">
-          <button class="btn-icon admin-only" onclick="clearAllFeedback()" title="Clear all" style="padding:4px;">
+        <div class="sidebar-header-actions">
+          <button class="btn-icon btn-icon-sm admin-only" onclick="clearAllFeedback()" title="Clear all">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/></svg>
           </button>
-          <button class="btn-icon" onclick="toggleSidebar()" style="padding:4px;" title="Close">
+          <button class="btn-icon btn-icon-sm" onclick="toggleSidebar()" title="Close">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
           </button>
         </div>
@@ -203,7 +203,7 @@
   <div class="statusbar">
     <div class="status-dot" id="statusDot"></div>
     <span id="statusText">Ready — enter a URL to start</span>
-    <span style="margin-left:auto;" id="deviceInfo"></span>
+    <span class="device-info" id="deviceInfo"></span>
   </div>
 
   <!-- Screenshot Modal -->
@@ -216,7 +216,7 @@
     <div class="settings-panel">
       <div class="settings-panel-header">
         <h2>Admin Settings</h2>
-        <button class="btn-icon" onclick="closeSettings()" style="padding:4px;">
+        <button class="btn-icon btn-icon-sm" onclick="closeSettings()">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
         </button>
       </div>
@@ -228,14 +228,14 @@
             <span class="settings-badge disconnected" id="proxyBadge">Not configured</span>
           </h4>
           <p>Route sites through a proxy to enable element detection and fix blocked iframes. Deploy the Cloudflare Worker and paste the URL here.</p>
-          <label style="font-size:12px;color:var(--text-muted);display:block;margin-bottom:4px;">Worker URL</label>
+          <label class="settings-label">Worker URL</label>
           <input type="text" class="settings-input" id="proxyUrl" placeholder="https://webreview-proxy.your-subdomain.workers.dev" />
           <div class="settings-actions">
             <button class="btn btn-primary" onclick="testProxy()">Test Proxy</button>
             <button class="btn btn-secondary" onclick="saveProxyConfig()">Save</button>
             <button class="btn btn-danger" onclick="disconnectProxy()">Disconnect</button>
           </div>
-          <div id="proxyTestResult" style="margin-top:8px;font-size:12px;"></div>
+          <div id="proxyTestResult" class="settings-result"></div>
         </div>
       </div>
       <div class="settings-panel-footer">
@@ -244,7 +244,7 @@
     </div>
   </div>
 
-  <input type="file" id="importInput" accept=".json" style="display:none" onchange="handleImport(event)">
+  <input type="file" id="importInput" accept=".json" class="is-hidden" onchange="handleImport(event)">
 
   <script src="js/app.js"></script>
 </body>

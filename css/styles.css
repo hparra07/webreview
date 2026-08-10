@@ -739,3 +739,40 @@
     .user-pill:hover { background: var(--surface-2); }
     .user-pill img { width: 22px; height: 22px; border-radius: 50%; }
     .user-pill .user-name { max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    /* ---- Utility ---- */
+    .is-hidden { display: none; }
+    .btn-full { width: 100%; justify-content: center; }
+    .btn-icon-sm { padding: 4px; }
+
+    /* Logo images (auth screen, splash, topbar) */
+    .auth-logo-img { border-radius: 13px; margin: 0 auto 4px; }
+    .splash-logo-img { border-radius: 14px; margin-bottom: 8px; }
+
+    /* Splash: drag & drop screenshot hint */
+    .splash-upload-hint { margin-top: 24px; }
+    .splash-upload-hint p { font-size: 12px; }
+    .splash-upload-hint input[type="file"] { margin-top: 8px; font-size: 12px; color: var(--text-muted); }
+
+    /* Iframe fallback bar ("Can't see the page?") */
+    .iframe-fallback-bar {
+      position: absolute; bottom: 0; left: 0; right: 0;
+      background: rgba(15,17,23,0.9); padding: 8px 16px; text-align: center;
+      z-index: 40; font-size: 12px; color: var(--text-muted); backdrop-filter: blur(4px);
+    }
+    .iframe-fallback-link { color: var(--accent); text-decoration: underline; }
+    .iframe-fallback-bar a:first-of-type { margin-left: 4px; }
+    .iframe-fallback-sep { margin: 0 8px; color: var(--border); }
+
+    /* Static image review */
+    .review-image { max-width: 100%; display: block; border-radius: 4px; box-shadow: 0 4px 24px rgba(0,0,0,0.4); }
+
+    /* Sidebar header action buttons */
+    .sidebar-header-actions { display: flex; gap: 4px; }
+
+    /* Status bar device info (pushed to the right) */
+    .device-info { margin-left: auto; }
+
+    /* Settings panel form labels/results */
+    .settings-label { font-size: 12px; color: var(--text-muted); display: block; margin-bottom: 4px; }
+    .settings-result { margin-top: 8px; font-size: 12px; }
