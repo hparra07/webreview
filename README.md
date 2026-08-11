@@ -1,4 +1,4 @@
-# Clickmark
+# Arlina
 
 Visual feedback tool for reviewing websites — pin-based comments, desktop/tablet/mobile
 preview, and DOM-anchored markers via a Cloudflare Worker proxy.

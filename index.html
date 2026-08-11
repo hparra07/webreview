@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Clickmark — Visual Feedback Tool</title>
-  <link rel="icon" type="image/png" href="images/clickmark-favicon.png">
+  <title>Arlina — Visual Feedback Tool</title>
+  <link rel="icon" type="image/png" href="images/arlina-favicon.png">
   <!-- Firebase SDKs (compat build — works in plain HTML without bundler) -->
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
@@ -16,8 +16,8 @@
   <!-- Auth Overlay -->
   <div id="authOverlay">
     <div class="auth-box">
-      <img src="images/clickmark-icon.png" alt="" width="100" height="100" class="auth-logo-img">
-      <h2>Clickmark</h2>
+      <img src="images/arlina-icon.png" alt="" width="100" height="100" class="auth-logo-img">
+      <h2>Arlina</h2>
       <p id="authSubtitle">Sign in to continue</p>
 
       <button class="btn-google" onclick="authWithGoogle()">
@@ -46,8 +46,8 @@
   <!-- Top Bar -->
   <div class="topbar">
     <div class="logo" onclick="showSplash()">
-      <img src="images/clickmark-icon.png" alt="" width="50" height="50">
-      Clickmark
+      <img src="images/arlina-icon.png" alt="" width="50" height="50">
+      Arlina
     </div>
     <input type="text" class="project-input admin-only" id="projectName" placeholder="Project name..." onblur="saveProjectName()" onkeydown="if(event.key==='Enter')this.blur()">
     <div class="url-input-wrap">
@@ -115,8 +115,8 @@
     <div class="preview-area" id="previewArea">
       <!-- Splash -->
       <div class="splash" id="splash">
-        <img src="images/clickmark-icon.png" alt="" width="100" height="100" class="splash-logo-img">
-        <h2>Clickmark</h2>
+        <img src="images/arlina-icon.png" alt="" width="100" height="100" class="splash-logo-img">
+        <h2>Arlina</h2>
         <p>Enter a URL above to start reviewing, or select a project below.</p>
         <div class="projects-grid" id="projectsGrid"></div>
         <div class="splash-upload-hint">
@@ -142,7 +142,7 @@
       <div class="iframe-blocked is-hidden" id="iframeBlocked">
         <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="var(--warning)" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>
         <h3>This site blocks iframe embedding</h3>
-        <p>The website has security headers that prevent it from loading inside Clickmark. You can upload a screenshot to review it visually.</p>
+        <p>The website has security headers that prevent it from loading inside Arlina. You can upload a screenshot to review it visually.</p>
         <div class="blocked-actions">
           <button class="btn btn-primary" onclick="document.getElementById('blockedFileInput').click()">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
