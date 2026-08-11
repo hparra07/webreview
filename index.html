@@ -203,6 +203,17 @@
     <img id="modalImage" src="" alt="Screenshot">
   </div>
 
+  <!-- Confirm Modal -->
+  <div class="confirm-overlay is-hidden" id="confirmOverlay">
+    <div class="confirm-box">
+      <p id="confirmMessage"></p>
+      <div class="confirm-actions">
+        <button class="btn btn-secondary" id="confirmCancelBtn">Cancel</button>
+        <button class="btn btn-danger" id="confirmOkBtn">Confirm</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Settings Modal (admin only) -->
   <div class="settings-overlay hidden" id="settingsOverlay" onclick="if(event.target===this)closeSettings()">
     <div class="settings-panel">

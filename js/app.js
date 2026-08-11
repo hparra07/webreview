@@ -132,8 +132,8 @@
       if (grid) grid.innerHTML = '';
     }
 
-    function authSignOut() {
-      if (!confirm('Sign out?')) return;
+    async function authSignOut() {
+      if (!(await showConfirm('Sign out?'))) return;
       auth.signOut().then(() => resetWorkspace());
     }
 
@@ -814,7 +814,7 @@
       const p = renderedProjects[index];
       if (!p) return;
       const label = p.project || extractDomain(p.url);
-      if (!confirm(`Delete project "${label}" and all its ${p.count} comment(s)? This cannot be undone.`)) return;
+      if (!(await showConfirm(`Delete project "${label}" and all its ${p.count} comment(s)? This cannot be undone.`))) return;
 
       const uid = p.ownerUid || (currentUser && currentUser.uid);
       const origin = siteKey(p.url);
@@ -1234,17 +1234,17 @@
       }
     }
 
-    function deleteFeedback(id) {
-      if (!confirm('Delete comment #' + id + '?')) return;
+    async function deleteFeedback(id) {
+      if (!(await showConfirm('Delete comment #' + id + '?'))) return;
       feedbackItems = feedbackItems.filter(f => f.id !== id);
       if (activeFeedbackId === id) activeFeedbackId = null;
       renumberItems();
       renderFeedback(); renderPins(); saveState(); updateCommentBadge();
     }
 
-    function clearAllFeedback() {
+    async function clearAllFeedback() {
       if (feedbackItems.length === 0) return;
-      if (!confirm('Delete all feedback for this page?')) return;
+      if (!(await showConfirm('Delete all feedback for this page?'))) return;
       feedbackItems = []; activeFeedbackId = null; nextId = 1;
       renderFeedback(); renderPins(); saveState(); updateCommentBadge();
     }
@@ -1266,6 +1266,33 @@
       const badge = document.getElementById('commentBadge');
       if (open > 0) { badge.style.display = 'flex'; badge.textContent = open; }
       else { badge.style.display = 'none'; }
+    }
+
+    // Modal de confirmación propio (reemplaza el confirm() nativo del navegador,
+    // que se ve poco profesional y no se puede estilizar). Devuelve una Promise<boolean>.
+    function showConfirm(message) {
+      return new Promise(resolve => {
+        const overlay = document.getElementById('confirmOverlay');
+        const okBtn = document.getElementById('confirmOkBtn');
+        const cancelBtn = document.getElementById('confirmCancelBtn');
+        document.getElementById('confirmMessage').textContent = message;
+        overlay.classList.remove('is-hidden');
+
+        function cleanup(result) {
+          overlay.classList.add('is-hidden');
+          okBtn.removeEventListener('click', onOk);
+          cancelBtn.removeEventListener('click', onCancel);
+          overlay.removeEventListener('click', onOverlayClick);
+          resolve(result);
+        }
+        function onOk() { cleanup(true); }
+        function onCancel() { cleanup(false); }
+        function onOverlayClick(e) { if (e.target === overlay) cleanup(false); }
+
+        okBtn.addEventListener('click', onOk);
+        cancelBtn.addEventListener('click', onCancel);
+        overlay.addEventListener('click', onOverlayClick);
+      });
     }
 
     function showScreenshot(src) {

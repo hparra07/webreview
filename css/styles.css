@@ -569,6 +569,19 @@
     .modal-overlay img { max-width: 90vw; max-height: 90vh; border-radius: 8px; }
     .modal-overlay.hidden { display: none; }
 
+    /* Confirm modal (replaces native confirm()) */
+    .confirm-overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.6);
+      z-index: 3000; display: flex; align-items: center; justify-content: center;
+    }
+    .confirm-box {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+      width: 360px; max-width: calc(100vw - 32px); padding: 24px;
+      box-shadow: 0 16px 48px rgba(0,0,0,0.5);
+    }
+    .confirm-box p { font-size: 14px; line-height: 1.5; margin-bottom: 20px; }
+    .confirm-actions { display: flex; justify-content: flex-end; gap: 8px; }
+
     /* Status bar */
     .statusbar {
       padding: 6px 16px; background: var(--surface);
