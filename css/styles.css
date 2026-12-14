@@ -510,7 +510,7 @@
 
     .splash {
       display: flex; flex-direction: column; align-items: center;
-      justify-content: center; height: 100%; width: 100%;
+      justify-content: center; min-height: 100%; width: 100%;
       text-align: center; padding: 40px;
     }
     .splash h2 { font-size: 24px; margin-bottom: 8px; }
@@ -519,7 +519,7 @@
     /* Projects list on splash */
     .projects-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
       gap: 12px;
       width: 100%;
       max-width: 700px;
@@ -559,6 +559,31 @@
       display: flex; gap: 12px; margin-top: 8px; font-size: 11px; color: var(--text-muted);
     }
     .project-card-meta span { display: flex; align-items: center; gap: 4px; }
+    .project-pages {
+      list-style: none;
+      border-top: 1px solid var(--border);
+      margin-top: 10px;
+      padding-top: 6px;
+    }
+    .project-page {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      width: 100%;
+      padding: 6px;
+      border: 0;
+      border-radius: 4px;
+      background: transparent;
+      color: var(--accent);
+      cursor: pointer;
+      font: inherit;
+      font-size: 12px;
+      text-align: left;
+    }
+    .project-page:hover, .project-page:focus-visible { background: var(--surface); }
+    .project-page span:first-child { overflow-wrap: anywhere; }
+    .project-page span:last-child { color: var(--text-muted); white-space: nowrap; }
 
     /* Modals */
     .modal-overlay {

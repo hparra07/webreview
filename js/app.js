@@ -610,6 +610,34 @@
     initOverlay(document.getElementById('imagePinOverlay'));
 
     // ---- Projects ----
+    function summarizeProject(data, ownerEmail, ownerUid, lastModified = '') {
+      const items = data.items || [];
+      const pages = new Map();
+      const origin = siteKey(data.siteOrigin);
+      let openCount = 0;
+
+      for (const item of items) {
+        if (item.status === 'open') openCount++;
+        const url = normalizeUrl(item.url || data.siteOrigin);
+        if (!/^https?:\/\//i.test(url) || siteKey(url) !== origin) continue;
+
+        const page = pages.get(url) || { url, count: 0 };
+        page.count++;
+        pages.set(url, page);
+      }
+
+      return {
+        url: data.siteOrigin,
+        project: data.project || '',
+        ownerEmail,
+        ownerUid,
+        count: items.length,
+        openCount,
+        lastModified,
+        pages: [...pages.values()].sort((a, b) => a.url.localeCompare(b.url))
+      };
+    }
+
     async function getProjects() {
       if (!currentUser) return [];
       const projects = [];
@@ -622,15 +650,10 @@
             for (const siteDoc of sitesSnap.docs) {
               const data = siteDoc.data();
               if (data && data.siteOrigin) {
-                projects.push({
-                  url: data.siteOrigin,
-                  project: data.project || '',
-                  ownerEmail: data.ownerEmail || userDoc.data().email || '',
-                  ownerUid: userDoc.id,
-                  count: (data.items || []).length,
-                  openCount: (data.items || []).filter(i => i.status === 'open').length,
-                  lastModified: data.updatedAt ? data.updatedAt.toDate().toISOString() : ''
-                });
+                projects.push(summarizeProject(
+                  data, data.ownerEmail || userDoc.data().email || '', userDoc.id,
+                  data.updatedAt ? data.updatedAt.toDate().toISOString() : ''
+                ));
               }
             }
           }
@@ -640,15 +663,10 @@
           for (const siteDoc of sitesSnap.docs) {
             const data = siteDoc.data();
             if (data && data.siteOrigin) {
-              projects.push({
-                url: data.siteOrigin,
-                project: data.project || '',
-                ownerEmail: currentUser.email,
-                ownerUid: currentUser.uid,
-                count: (data.items || []).length,
-                openCount: (data.items || []).filter(i => i.status === 'open').length,
-                lastModified: data.updatedAt ? data.updatedAt.toDate().toISOString() : ''
-              });
+              projects.push(summarizeProject(
+                data, currentUser.email, currentUser.uid,
+                data.updatedAt ? data.updatedAt.toDate().toISOString() : ''
+              ));
             }
           }
         }
@@ -659,12 +677,9 @@
           if (key.startsWith(STORAGE_KEY + '_') && !key.endsWith('_draft')) {
             try {
               const data = JSON.parse(localStorage.getItem(key));
-              if (data && data.siteOrigin) projects.push({
-                url: data.siteOrigin, project: data.project || '',
-                ownerEmail: data.ownerEmail || '', count: (data.items || []).length,
-                openCount: (data.items || []).filter(i => i.status === 'open').length,
-                lastModified: ''
-              });
+              if (data && data.siteOrigin) {
+                projects.push(summarizeProject(data, data.ownerEmail || ''));
+              }
             } catch(e2) {}
           }
         }
@@ -709,6 +724,14 @@
             </span>
             ${p.lastModified ? `<span>${formatDate(p.lastModified)}</span>` : ''}
           </div>
+          ${p.pages.length ? `<ul class="project-pages" aria-label="Pages with comments">
+            ${p.pages.map((page, pageIndex) => `<li>
+              <button type="button" class="project-page" onclick="event.stopPropagation();openProjectFromCard(${i}, ${pageIndex})">
+                <span>${escapeHtml(pagePath(page.url))}</span>
+                <span>${page.count} ${page.count === 1 ? 'comment' : 'comments'}</span>
+              </button>
+            </li>`).join('')}
+          </ul>` : ''}
         </div>
       `).join('');
     }
@@ -802,10 +825,15 @@
       renderProjects();
     }
 
-    function openProjectFromCard(index) {
+    function openProjectFromCard(index, pageIndex) {
       const p = renderedProjects[index];
       if (!p) return;
-      openProject(p.url, p.ownerUid, p.ownerEmail);
+      const page = p.pages[pageIndex];
+      openProject(page?.url || p.url, p.ownerUid, p.ownerEmail);
+      if (page) {
+        setFilter('all');
+        document.getElementById('sidebar').classList.remove('collapsed');
+      }
     }
 
     // Elimina un proyecto completo (todos sus comentarios) desde la tarjeta del admin.
